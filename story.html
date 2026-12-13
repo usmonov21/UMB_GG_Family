@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#14110f">
+<title>QADIM QASR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cobalt:#23459e;
+    --cobalt-d:#15276a;
+    --turq:#1bb5a6;
+    --turq-l:#37e0cf;
+    --gold:#e6b53c;
+    --gold-l:#f7d36b;
+    --cream:#f1e7d3;
+    --stone:#221c17;
+    --stone-d:#161210;
+    --stone-l:#332a22;
+    --ink:#c8d8ff;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    font-family:'Press Start 2P', monospace;
+    background:var(--stone-d);
+    color:var(--cream);
+    overflow:hidden;
+    line-height:1.7;
+    -webkit-font-smoothing:none;
+    image-rendering:pixelated;
+  }
+  #app{
+    max-width:520px;margin:0 auto;height:100%;
+    display:flex;flex-direction:column;position:relative;
+    background:
+      repeating-linear-gradient(0deg, transparent 0 3px, rgba(0,0,0,.08) 3px 4px),
+      linear-gradient(180deg,#1c1712,#120e0c);
+  }
+  .screen{display:none;flex-direction:column;height:100%;}
+  .screen.on{display:flex;}
+
+  /* ---- pixel border frame ---- */
+  .frame{
+    border:4px solid var(--gold);
+    box-shadow:0 0 0 4px var(--cobalt-d), inset 0 0 0 4px var(--cobalt);
+    background:var(--stone);
+  }
+
+  /* ---- MENU ---- */
+  #menu{justify-content:center;align-items:center;padding:24px;gap:22px;text-align:center;}
+  .logo{font-size:30px;color:var(--gold);letter-spacing:2px;text-shadow:4px 4px 0 var(--cobalt-d), 0 0 18px rgba(230,181,60,.4);}
+  .logo .l2{display:block;font-size:30px;color:var(--turq);text-shadow:4px 4px 0 #08312c;margin-top:6px;}
+  .tagline{font-size:9px;color:var(--cream);opacity:.8;line-height:2;}
+  .menu-art{width:160px;height:120px;image-rendering:pixelated;border:3px solid var(--cobalt);box-shadow:0 6px 0 #0a0a0a;}
+  .btn{
+    font-family:inherit;font-size:11px;color:var(--cream);
+    background:var(--cobalt);border:3px solid var(--gold);
+    padding:14px 16px;cursor:pointer;width:100%;
+    box-shadow:0 5px 0 var(--cobalt-d);transition:transform .05s, box-shadow .05s;
+    text-transform:uppercase;letter-spacing:1px;
+  }
+  .btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--cobalt-d);}
+  .btn.gold{background:var(--gold);color:var(--stone-d);box-shadow:0 5px 0 #8a6a14;border-color:var(--gold-l);}
+  .btn.turq{background:var(--turq);color:var(--stone-d);box-shadow:0 5px 0 #0c7066;border-color:var(--turq-l);}
+  .btn.small{font-size:9px;padding:10px;}
+  .btn.ghost{background:transparent;border-color:var(--stone-l);color:#9c8d76;box-shadow:none;}
+  .btn:disabled{opacity:.4;cursor:not-allowed;}
+  .menu-btns{display:flex;flex-direction:column;gap:12px;width:100%;max-width:300px;}
+
+  /* ---- WRITE PREMISE ---- */
+  #write{padding:18px;gap:16px;justify-content:center;}
+  .panel{background:var(--stone);border:3px solid var(--cobalt);padding:16px;box-shadow:0 5px 0 #0a0a0a;}
+  .h{font-size:13px;color:var(--gold);margin-bottom:6px;}
+  .hint{font-size:8px;color:#a99a82;line-height:2.1;}
+  textarea{
+    width:100%;font-family:inherit;font-size:10px;color:var(--cream);
+    background:var(--stone-d);border:3px solid var(--cobalt-d);
+    padding:12px;resize:none;height:130px;line-height:1.9;outline:none;
+  }
+  textarea:focus{border-color:var(--turq);}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;}
+  .chip{font-size:8px;background:var(--stone-l);color:var(--turq-l);border:2px solid var(--cobalt-d);padding:7px 8px;cursor:pointer;}
+  .chip:active{background:var(--cobalt);}
+
+  /* ---- GAME ---- */
+  #game{padding:0;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:var(--stone-d);border-bottom:3px solid var(--cobalt);}
+  .ink-meter{display:flex;align-items:center;gap:6px;font-size:9px;color:var(--ink);}
+  .ink-dots{display:flex;gap:2px;}
+  .dot{width:9px;height:14px;background:var(--cobalt-d);border:1px solid #000;}
+  .dot.full{background:linear-gradient(180deg,var(--turq-l),var(--cobalt));}
+  .topbar .btn.small{width:auto;}
+  .scene-wrap{position:relative;background:#000;border-bottom:3px solid var(--cobalt);}
+  #scene{width:100%;display:block;image-rendering:pixelated;aspect-ratio:192/120;}
+  .story{
+    flex:1;overflow-y:auto;padding:16px;font-size:10px;line-height:2.1;color:var(--cream);
+    background:linear-gradient(180deg, rgba(35,69,158,.06), transparent);
+  }
+  .story::-webkit-scrollbar{width:8px;}
+  .story::-webkit-scrollbar-thumb{background:var(--cobalt);}
+  .narr{margin-bottom:4px;}
+  .choices{display:flex;flex-direction:column;gap:8px;padding:10px;background:var(--stone-d);border-top:3px solid var(--cobalt);}
+  .choice{
+    font-family:inherit;font-size:9px;text-align:left;color:var(--cream);
+    background:var(--stone-l);border:2px solid var(--cobalt);padding:10px;cursor:pointer;line-height:1.7;
+  }
+  .choice:active{background:var(--cobalt);}
+  .input-row{display:flex;gap:6px;}
+  .input-row input{
+    flex:1;font-family:inherit;font-size:9px;color:var(--cream);
+    background:var(--stone-d);border:2px solid var(--cobalt-d);padding:10px;outline:none;
+  }
+  .input-row input:focus{border-color:var(--turq);}
+  .send{background:var(--gold);color:var(--stone-d);border:2px solid var(--gold-l);padding:0 14px;font-family:inherit;font-size:10px;cursor:pointer;}
+  .send:active{transform:translateY(2px);}
+
+  /* ---- overlay ---- */
+  .overlay{position:absolute;inset:0;background:rgba(8,6,5,.92);display:none;flex-direction:column;justify-content:center;align-items:center;padding:24px;gap:16px;z-index:30;text-align:center;}
+  .overlay.on{display:flex;}
+  .overlay .h{font-size:14px;}
+  .slot{width:100%;max-width:320px;text-align:left;font-size:8px;line-height:1.9;}
+  .spinner{font-size:10px;color:var(--turq-l);animation:blink 1s steps(2) infinite;}
+  @keyframes blink{50%{opacity:.25;}}
+  .err{font-size:8px;color:#e6736b;line-height:2;}
+  .toast{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:var(--cobalt);border:2px solid var(--gold);font-size:8px;padding:8px 12px;z-index:40;display:none;}
+  .toast.on{display:block;}
+  #write{overflow-y:auto;justify-content:flex-start;}
+  .inp{width:100%;font-family:inherit;font-size:10px;color:var(--cream);background:var(--stone-d);border:3px solid var(--cobalt-d);padding:11px;outline:none;}
+  .inp:focus{border-color:var(--turq);}
+  .stats{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:6px 10px;background:var(--stone-d);border-bottom:2px solid var(--cobalt-d);font-size:7px;color:var(--ink);}
+  .stats b{color:var(--gold-l);}
+  .stats .btn.small{font-size:7px;padding:5px 7px;width:auto;box-shadow:0 3px 0 var(--cobalt-d);}
+  .stats #bJ{margin-left:auto;}
+  .stats .sir{flex-basis:100%;color:var(--turq-l);line-height:1.8;}
+  .voice{font-size:9px;color:var(--ink);font-style:italic;border-left:3px solid var(--cobalt);padding-left:8px;margin:6px 0 10px;animation:fade 1.4s;}
+  .dice{font-size:8px;color:var(--gold-l);margin:2px 0 6px;}
+  .dice.bad{color:#e6736b;}
+  .jitem{font-size:8px;line-height:1.9;text-align:left;border-left:3px solid var(--gold);padding-left:8px;margin-bottom:8px;}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  @keyframes shake{0%,100%{transform:translate(0)}25%{transform:translate(-3px,1px)}50%{transform:translate(3px,-1px)}75%{transform:translate(-2px,-1px)}}
+  @keyframes beat{0%,100%{box-shadow:inset 0 0 0 0 rgba(200,30,30,0)}50%{box-shadow:inset 0 0 40px 6px rgba(200,30,30,.55)}}
+  .scene-wrap.shake{animation:shake .35s 2;}
+  .scene-wrap.danger::after{content:"";position:absolute;inset:0;pointer-events:none;animation:beat 1.1s infinite;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== MENU ===== -->
+  <section id="menu" class="screen on">
+    <h1 class="logo">QADIM<span class="l2">QASR</span></h1>
+    <canvas class="menu-art" width="160" height="120"></canvas>
+    <p class="tagline">o'z hikoyangni o'zing yoz —<br>o'yin sen yozganidek davom etadi</p>
+    <div class="menu-btns">
+      <button class="btn gold" id="bNew">YANGI HIKOYA</button>
+      <button class="btn turq" id="bContinue" disabled>DAVOM ETISH</button>
+      <button class="btn ghost small" id="bAbout">O'YIN HAQIDA</button>
+    </div>
+  </section>
+
+  <!-- ===== WRITE PREMISE ===== -->
+  <section id="write" class="screen">
+    <div class="panel">
+      <div class="h">HIKOYANGNI BOSHLA</div>
+      <p class="hint">Sen qadimgi qasrdasan. Kim sen? Nima bo'lyapti? Nimani xohlaysan? O'zing yoz — o'yin shu hikoyani tiriltiradi.</p>
+    </div>
+    <input class="inp" id="hName" maxlength="20" placeholder="Qahramoning ismi">
+    <input class="inp" id="hFear" maxlength="60" placeholder="Eng katta qo'rquving yoki yashirin orzung?">
+    <textarea id="premise" placeholder="Misol: Men yosh qorovulman, qasrni tunda qo'riqlayman. Bugun zindon eshigi o'z-o'zidan ochildi..."></textarea>
+    <div class="chips" id="chips"></div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn ghost small" id="bBack" style="flex:1;">ORQAGA</button>
+      <button class="btn gold" id="bBegin" style="flex:2;">BOSHLASH</button>
+    </div>
+  </section>
+
+  <!-- ===== GAME ===== -->
+  <section id="game" class="screen">
+    <div class="topbar">
+      <div class="ink-meter">SIYOH<div class="ink-dots" id="inkDots"></div></div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn small turq" id="bSave">SAQLASH</button>
+        <button class="btn small ghost" id="bMenu">MENYU</button>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="scene-wrap">
+      <canvas id="scene" width="192" height="120"></canvas>
+    </div>
+    <div class="story" id="story"></div>
+    <div class="choices" id="choices">
+      <div class="input-row">
+        <input id="freeInput" placeholder="yoki o'zing yoz: men nima qilaman?" maxlength="120">
+        <button class="send" id="bSend">▶</button>
+      </div>
+    </div>
+
+    <!-- overlays -->
+    <div class="overlay" id="loadingOv"><div class="spinner" id="spinnerTxt">HIKOYA TO'QILMOQDA...</div></div>
+
+    <div class="overlay" id="inkOv">
+      <div class="h" style="color:var(--turq-l)">SIYOH TUGADI</div>
+      <p class="hint">Hikoyani davom ettirish uchun siyoh kerak.</p>
+      <button class="btn turq" id="bAd" style="max-width:300px">REKLAMA KO'R · +5 SIYOH</button>
+      <button class="btn gold" id="bBuy" style="max-width:300px">PREMIUM · CHEKSIZ SIYOH</button>
+    </div>
+
+    <div class="overlay" id="errOv">
+      <div class="h" style="color:#e6736b">ULANISH UZILDI</div>
+      <p class="err" id="errMsg"></p>
+      <button class="btn gold" id="bRetry" style="max-width:300px">QAYTA URINISH</button>
+    </div>
+
+    <div class="overlay" id="saveOv">
+      <div class="h">SAQLASH</div>
+      <div id="slotList" style="width:100%;max-width:330px;display:flex;flex-direction:column;gap:10px;"></div>
+      <button class="btn ghost small" id="bSaveClose" style="max-width:200px">YOPISH</button>
+    </div>
+
+    <div class="overlay" id="jOv"><div class="h">KUNDALIK</div><div id="jList" style="width:100%;max-width:330px;max-height:60%;overflow-y:auto"></div><button class="btn ghost small" id="bJClose" style="max-width:200px">YOPISH</button></div>
+
+    <div class="toast" id="toast"></div>
+  </section>
+
+  <!-- ===== LOAD LIST (from menu) ===== -->
+  <section id="loadScreen" class="screen">
+    <div class="panel"><div class="h">SAQLANGAN HIKOYALAR</div></div>
+    <div id="loadList" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:4px;"></div>
+    <button class="btn ghost small" id="bLoadBack">ORQAGA</button>
+  </section>
+
+  <!-- ===== ABOUT ===== -->
+  <section id="about" class="screen">
+    <div class="panel" style="margin:18px;overflow-y:auto;">
+      <div class="h">O'YIN HAQIDA</div>
+      <p class="hint">
+        QADIM QASR — interaktiv hikoya o'yini.<br><br>
+        ◆ Sen qadimgi qasrda boshlaysan.<br>
+        ◆ Hikoyani O'ZING yozasan.<br>
+        ◆ O'yin sen yozganidek davom etadi.<br>
+        ◆ Taqdir zari tavakkalli harakatlarni hal qiladi.<br>        ◆ Qasr tanlovlaringni eslab qoladi (Kundalik).<br>        ◆ Har bir harakat siyoh sarflaydi.<br>
+        ◆ Zerikkanda saqlab, yangi hikoya boshla.<br><br>
+        Har kim o'zi yozgan hikoyada o'zi o'ynaydi.
+      </p>
+    </div>
+    <button class="btn ghost small" id="bAboutBack" style="margin:0 18px 18px;">ORQAGA</button>
+  </section>
+
+</div>
+
+<script>
+/* ====================================================================
+   QADIM QASR — single-file pixel story RPG
+   ==================================================================== */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const MAX_INK = 10;
+
+const state = {
+  premise: "",
+  history: [],      // [{role, content}] for the AI
+  scene: "qasr_tashqi",
+  mood: "tun",
+  choices: [],
+  ink: MAX_INK,
+  premium: false,
+  lastNarr: "",
+  hero:{name:"",fear:""}, stats:{jasorat:1,aql:1,ruh:1}, journal:[], sir:"", xavf:0, turns:0
+};
+
+/* ---------- screen switching ---------- */
+function show(id){
+  $$('.screen').forEach(s=>s.classList.remove('on'));
+  $('#'+id).classList.add('on');
+}
+function overlay(id, on){ $('#'+id).classList.toggle('on', on); }
+function toast(msg){
+  const t=$('#toast'); t.textContent=msg; t.classList.add('on');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('on'),1800);
+}
+
+/* =====================================================================
+   PIXEL SCENE RENDERER
+   ===================================================================== */
+const MOODS = {
+  kunduz:{sky:['#4a78c0','#6f9bda','#a8cdf0'],ground:'#3a2c1e',acc:'#e6b53c',star:false,fog:'rgba(255,240,200,.05)'},
+  tun:   {sky:['#0b1430','#172250','#2a3a78'],ground:'#15110d',acc:'#7fb0e6',star:true, fog:'rgba(80,120,200,.06)'},
+  olov:  {sky:['#2a0d0a','#5e1d12','#9a3318'],ground:'#1c0f0a',acc:'#ff8a3c',star:false,fog:'rgba(255,120,40,.07)'},
+  sovuq: {sky:['#0d2630','#15454f','#2c6e7a'],ground:'#10201f',acc:'#8fe0d8',star:false,fog:'rgba(160,230,230,.06)'},
+  sirli: {sky:['#1a0d30','#34195e','#572f96'],ground:'#160f22',acc:'#c08aff',star:true, fog:'rgba(180,120,255,.07)'}
+};
+const SCENES = ['qasr_tashqi','taxt_zali','zindon','darvoza','ormon','jang','sirli','zal'];
+
+const cv = $('#scene');
+const ctx = cv.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+const W=192, H=120;
+let frame=0, stars=[];
+for(let i=0;i<26;i++) stars.push({x:(Math.random()*W)|0, y:(Math.random()*60)|0, p:Math.random()*6.28});
+
+function px(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(x|0,y|0,w|0,h|0);}
+
+function drawSky(c,M){
+  const bands=M.sky;
+  const seg=Math.ceil(80/bands.length);
+  for(let i=0;i<bands.length;i++) px(c,0,i*seg,W,seg,bands[i]);
+  if(M.star){
+    for(const s of stars){
+      const tw=(Math.sin(frame*0.05+s.p)+1)/2;
+      c.fillStyle = tw>0.5 ? '#fff' : '#9ab';
+      c.fillRect(s.x, s.y, 1, 1);
+    }
+  }
+  // moon / sun
+  px(c, 150, 14, 14, 14, M.star? '#dfe6f5' : '#ffe9a8');
+  px(c, 150, 14, 14, 14, M.star? '#dfe6f5' : '#ffe9a8');
+}
+function torch(c,x,y,acc){
+  const fl=(Math.sin(frame*0.3)+1)/2;
+  px(c,x,y,2,6,'#5a3a1a');
+  px(c,x-1,y-3,4,3,acc);
+  px(c,x,y-5,2,2+fl*2,'#fff2b0');
+}
+function ground(c,M){ px(c,0,80,W,H-80,M.ground); px(c,0,80,W,2,'#000'); }
+
+function scene_qasr_tashqi(c,M){
+  drawSky(c,M); ground(c,M);
+  // distant towers
+  px(c,18,40,18,40,'#2a2230'); px(c,16,34,22,8,'#2a2230'); px(c,22,28,4,8,'#2a2230');px(c,30,28,4,8,'#2a2230');
+  px(c,140,46,22,34,'#241d28'); px(c,138,40,26,8,'#241d28');
+  // main keep
+  px(c,70,30,52,50,'#3a3040'); px(c,66,24,60,8,'#3a3040');
+  px(c,74,20,6,8,'#3a3040');px(c,88,20,6,8,'#3a3040');px(c,102,20,6,8,'#3a3040');px(c,116,20,6,8,'#3a3040');
+  // windows glow
+  px(c,82,40,8,10,M.acc);px(c,102,40,8,10,M.acc);px(c,92,58,8,14,'#1a1420');
+  torch(c,72,70,M.acc); torch(c,118,70,M.acc);
+}
+function scene_taxt_zali(c,M){
+  px(c,0,0,W,80,'#2a2230'); ground(c,M);
+  // columns
+  for(const x of [20,60,128,168]){ px(c,x,14,12,66,'#3a3040'); px(c,x-2,10,16,6,'#4a4052'); px(c,x-2,76,16,6,'#4a4052'); }
+  // carpet
+  px(c,80,80,32,40,M.acc); px(c,88,80,16,40,'#7a1a1a');
+  // throne
+  px(c,84,40,24,40,'#4a3a2a'); px(c,80,30,32,14,'#5a4632'); px(c,90,20,12,14,M.acc);
+  px(c,92,46,8,18,'#2a2018');
+  torch(c,16,40,M.acc); torch(c,172,40,M.acc);
+}
+function scene_zindon(c,M){
+  px(c,0,0,W,120,'#0e0b0a'); px(c,0,0,W,120,M.fog);
+  // brick wall
+  for(let y=4;y<80;y+=10){ for(let x=(y%20?0:6);x<W;x+=20){ px(c,x,y,18,8,'#1c1714'); } }
+  // bars
+  for(let x=20;x<W;x+=22){ px(c,x,10,4,70,'#11100f'); }
+  px(c,16,10,W-32,4,'#11100f'); px(c,16,76,W-32,4,'#11100f');
+  ground(c,M);
+  torch(c,170,38,M.acc);
+  // chains
+  for(let y=14;y<46;y+=6) px(c,50,y,3,3,'#3a352f');
+}
+function scene_darvoza(c,M){
+  drawSky(c,M);
+  px(c,0,40,W,40,'#2a2230'); ground(c,M);
+  // arch
+  px(c,60,30,72,50,'#1a1520'); px(c,56,24,80,10,'#3a3040');
+  // portcullis
+  for(let x=64;x<128;x+=8) px(c,x,34,3,42,'#4a4030');
+  for(let y=40;y<76;y+=10) px(c,62,y,68,3,'#4a4030');
+  torch(c,48,52,M.acc); torch(c,140,52,M.acc);
+}
+function scene_ormon(c,M){
+  drawSky(c,M); ground(c,M);
+  function tree(x,base){ px(c,x,base-10,4,12,'#2a1d12'); for(let i=0;i<4;i++){ px(c,x-8+i*2,base-22-i*4,20-i*4,8,'#1e3a22'); } }
+  tree(30,84);tree(70,80);tree(120,82);tree(160,84);
+  px(c,0,90,W,4,'#16110b');
+}
+function scene_jang(c,M){
+  drawSky(c,M); ground(c,M);
+  const fl=(Math.sin(frame*0.4)+1)/2;
+  // two fighters
+  px(c,60,52,8,22,'#3a3040'); px(c,58,46,12,8,'#4a4052'); px(c,68,54,14,3,'#cfcfcf'); // sword
+  px(c,118,52,8,22,'#402a2a'); px(c,116,46,12,8,'#5a3232'); px(c,104,54,14,3,'#cfcfcf');
+  if(fl>0.6){ px(c,86,52,12,6,'#fff2b0'); } // clash spark
+  torch(c,20,66,M.acc); torch(c,168,66,M.acc);
+}
+function scene_sirli(c,M){
+  drawSky(c,M); ground(c,M);
+  const g=(Math.sin(frame*0.1)+1)/2;
+  // portal
+  for(let r=22;r>4;r-=4){ c.fillStyle=M.acc; c.globalAlpha=(r/22)*(0.4+g*0.4); c.beginPath(); c.fillRect(96-r,52-r,r*2,r*2); }
+  c.globalAlpha=1; px(c,92,48,8,8,'#fff');
+  // floating runes
+  for(let i=0;i<5;i++){ const yy=30+Math.sin(frame*0.06+i)*4; px(c,30+i*32, yy, 3,3, M.acc); }
+}
+function scene_zal(c,M){
+  px(c,0,0,W,80,'#2a2230'); ground(c,M);
+  for(const x of [24,80,140]){ px(c,x,16,10,64,'#3a3040'); }
+  px(c,60,30,72,30,'#1a1420'); px(c,68,36,8,10,M.acc);px(c,84,36,8,10,M.acc);px(c,100,36,8,10,M.acc);px(c,116,36,8,10,M.acc);
+  torch(c,16,44,M.acc); torch(c,170,44,M.acc);
+}
+const DRAW = {qasr_tashqi:scene_qasr_tashqi,taxt_zali:scene_taxt_zali,zindon:scene_zindon,darvoza:scene_darvoza,ormon:scene_ormon,jang:scene_jang,sirli:scene_sirli,zal:scene_zal};
+
+function renderScene(){
+  const M = MOODS[state.mood] || MOODS.tun;
+  const fn = DRAW[state.scene] || scene_zal;
+  ctx.clearRect(0,0,W,H);
+  fn(ctx,M);
+  // vignette + scanline feel
+  ctx.fillStyle=M.fog; ctx.fillRect(0,0,W,H);
+}
+function loop(){ frame++; if($('#game').classList.contains('on')) renderScene(); requestAnimationFrame(loop); }
+loop();
+
+/* menu art (static-ish castle) */
+(function(){
+  const mc=$('.menu-art'), m=mc.getContext('2d'); m.imageSmoothingEnabled=false;
+  const M=MOODS.tun, fW=160,fH=120;
+  function p(x,y,w,h,c){m.fillStyle=c;m.fillRect(x,y,w,h);}
+  p(0,0,fW,80,'#0b1430');p(0,26,fW,28,'#172250');p(0,54,fW,26,'#2a3a78');
+  for(let i=0;i<20;i++){m.fillStyle='#fff';m.fillRect((Math.random()*fW)|0,(Math.random()*54)|0,1,1);}
+  p(124,12,12,12,'#dfe6f5'); // moon
+  p(0,80,fW,40,'#15110d');
+  p(56,28,48,52,'#3a3040'); p(52,22,56,8,'#3a3040');
+  p(60,18,6,8,'#3a3040');p(74,18,6,8,'#3a3040');p(88,18,6,8,'#3a3040');p(98,18,6,8,'#3a3040');
+  p(66,40,8,10,M.acc);p(86,40,8,10,M.acc);p(76,58,8,16,'#1a1420');
+  p(58,68,2,6,'#5a3a1a');p(57,65,4,3,M.acc);
+  p(100,68,2,6,'#5a3a1a');p(99,65,4,3,M.acc);
+})();
+
+/* =====================================================================
+   INK UI
+   ===================================================================== */
+function renderInk(){
+  const wrap=$('#inkDots'); wrap.innerHTML='';
+  if(state.premium){ wrap.innerHTML='<span style="color:var(--gold-l)">∞</span>'; return; }
+  for(let i=0;i<MAX_INK;i++){
+    const d=document.createElement('div');
+    d.className='dot'+(i<state.ink?' full':'');
+    wrap.appendChild(d);
+  }
+}
+
+/* =====================================================================
+   STORY DISPLAY  (typewriter)
+   ===================================================================== */
+let typing=false;
+function addNarr(text,voice){
+  const story=$('#story');
+  const p=document.createElement('div'); p.className='narr'; story.appendChild(p);
+  let i=0; typing=true;
+  (function tw(){
+    if(i<=text.length){ p.textContent=text.slice(0,i); i+=2; story.scrollTop=story.scrollHeight; setTimeout(tw,12); }
+    else { p.textContent=text; typing=false; story.scrollTop=story.scrollHeight;
+      if(voice&&String(voice).trim()) setTimeout(()=>{ const v=document.createElement('div'); v.className='voice'; v.textContent='« '+voice+' »'; story.appendChild(v); story.scrollTop=story.scrollHeight; sfx('whisper'); },600); }
+  })();
+}
+function renderChoices(){
+  const box=$('#choices'); box.innerHTML='';
+  state.choices.slice(0,4).forEach(ch=>{
+    const b=document.createElement('button'); b.className='choice'; b.textContent='» '+ch;
+    b.onclick=()=>act(ch);
+    box.appendChild(b);
+  });
+  const row=document.createElement('div'); row.className='input-row';
+  row.innerHTML='<input id="freeInput" placeholder="yoki o\'zing yoz..." maxlength="120"><button class="send" id="bSend">▶</button>';
+  box.appendChild(row);
+  $('#bSend').onclick=()=>{ const v=$('#freeInput').value.trim(); if(v) act(v); };
+  $('#freeInput').addEventListener('keydown',e=>{ if(e.key==='Enter'){ const v=e.target.value.trim(); if(v) act(v); }});
+}
+
+/* =====================================================================
+   AI GAME MASTER
+   ===================================================================== */
+/* ---- storage: works in Claude preview AND inside Capacitor/APK ---- */
+const store={
+  async get(k){ try{ if(window.storage){ const r=await window.storage.get(k); if(r&&r.value!=null) return r.value; } }catch(e){} try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  async set(k,v){ try{ if(window.storage){ await window.storage.set(k,v); return; } }catch(e){} try{ localStorage.setItem(k,v); }catch(e){} }
+};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---- sound: procedural ambience (no files needed) ---- */
+let AC=null, drone=null, soundOn=true;
+const DRONE={kunduz:[196,246],tun:[55,82],olov:[65,98],sovuq:[73,110],sirli:[61,92]};
+function audioInit(){ if(AC||!soundOn) return; try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ AC=null; } }
+function setDrone(mood){
+  if(!AC||!soundOn) return;
+  if(AC.state==='suspended') AC.resume();
+  if(drone){ const d=drone; d.g.gain.linearRampToValueAtTime(0,AC.currentTime+1.5); setTimeout(()=>d.o.forEach(o=>{try{o.stop();}catch(e){}}),1700); }
+  const g=AC.createGain(); g.gain.value=0; g.connect(AC.destination);
+  const lfo=AC.createOscillator(), lg=AC.createGain(); lfo.frequency.value=.15; lg.gain.value=.012; lfo.connect(lg); lg.connect(g.gain);
+  const o=(DRONE[mood]||DRONE.tun).map(f=>{ const x=AC.createOscillator(); x.type='triangle'; x.frequency.value=f; x.connect(g); x.start(); return x; });
+  lfo.start(); o.push(lfo);
+  g.gain.linearRampToValueAtTime(.035,AC.currentTime+2);
+  drone={o,g};
+}
+function sfx(t){
+  if(!AC||!soundOn) return;
+  const n=AC.currentTime, x=AC.createOscillator(), g=AC.createGain(); x.connect(g); g.connect(AC.destination);
+  const P={dice:[220,90,.18,'square'],crit:[660,990,.5,'triangle'],bad:[110,40,.6,'sawtooth'],whisper:[330,300,.7,'sine']}[t]||[300,300,.1,'sine'];
+  x.type=P[3]; x.frequency.setValueAtTime(P[0],n); x.frequency.exponentialRampToValueAtTime(P[1],n+P[2]);
+  g.gain.setValueAtTime(.05,n); g.gain.exponentialRampToValueAtTime(.001,n+P[2]); x.start(n); x.stop(n+P[2]+.05);
+}
+function toggleSound(){
+  soundOn=!soundOn; $('#bSnd').textContent=soundOn?'♪ ON':'♪ OFF';
+  if(!soundOn&&drone){ drone.o.forEach(o=>{try{o.stop();}catch(e){}}); drone=null; }
+  else { audioInit(); setDrone(state.mood); }
+}
+
+/* ---- stats, mystery, journal ---- */
+const STAT_N={jasorat:'JASORAT',aql:'AQL',ruh:'RUH'};
+function renderStats(){
+  const s=state.stats;
+  $('#stats').innerHTML=Object.keys(STAT_N).map(k=>`${STAT_N[k]} <b>${s[k]}</b>`).join(' ')+
+    `<button class="btn small turq" id="bJ">KUNDALIK ${state.journal.length}</button><button class="btn small ghost" id="bSnd">${soundOn?'♪ ON':'♪ OFF'}</button>`+
+    (state.sir?`<div class="sir">◆ SIR: ${esc(state.sir)}</div>`:'');
+  $('#bJ').onclick=openJournal; $('#bSnd').onclick=toggleSound;
+}
+function openJournal(){
+  $('#jList').innerHTML=state.journal.length?state.journal.map(j=>`<div class="jitem">${esc(j)}</div>`).join(''):'<p class="hint">Qasr hali sening qadamlaringni eslamaydi...</p>';
+  overlay('jOv',true);
+}
+function applyExtras(out){
+  const t=out.tasir||{};
+  for(const k in state.stats){
+    const d=Math.max(-1,Math.min(1,+t[k]||0));
+    if(d){ state.stats[k]=Math.max(0,Math.min(9,state.stats[k]+d)); toast((d>0?'+':'')+d+' '+STAT_N[k]); }
+  }
+  if(out.eslatma&&String(out.eslatma).trim()) state.journal=state.journal.concat(String(out.eslatma).trim().slice(0,140)).slice(-30);
+  if(out.sir) state.sir=String(out.sir).slice(0,90);
+  state.xavf=Math.max(0,Math.min(3,+out.xavf||0)); state.turns++;
+  renderStats();
+  const w=$('.scene-wrap'); w.classList.toggle('danger',state.xavf>=2);
+  if(out.sahna==='jang'||state.xavf>=3){ w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake'); sfx('bad'); }
+  setDrone(state.mood);
+}
+function trimHist(){ let h=state.history.slice(-20); while(h.length&&h[0].role!=='user') h.shift(); return h; }
+
+/* ---- AI game master prompt (built fresh each turn from hero + memory) ---- */
+function sysPrompt(){
+  const h=state.hero, s=state.stats;
+  const mem=state.journal.slice(-12).map(j=>'- '+j).join('\n')||'hali yo\'q';
+  return `Sen "QADIM QASR" matnli RPG o'yinining hikoyachisisan (game master). Faqat O'zbek tilida yoz.
+
+QAHRAMON: ${h.name||'Musofir'}. Eng katta qo'rquvi/orzusi: ${h.fear||'noma\'lum'}. Boshlang'ich hikoya: "${state.premise}". Xislatlar: jasorat ${s.jasorat}, aql ${s.aql}, ruh ${s.ruh}.
+QASR ESLAB QOLGAN VOQEALAR:
+${mem}
+ASOSIY SIR (hozirgi holat): ${state.sir||'hali boshlanmagan'}
+
+USLUB:
+- O'yinchiga "sen" deb murojaat qil, qahramonni ismi bilan ata. Hislarga (hid, sovuq, tovush, nafas) tayan.
+- Qahramonning qo'rquvi/orzusini hikoyaga sekin, kutilmagan joyda bog'la, shunda o'yinchi o'zi haqida nimadir bilib qolsin.
+- Eslab qolingan voqealarga qayt: oldingi tanlovlarning oqibati keyinroq chiqsin. Dunyo o'yinchini eslab turganini his qildir.
+- Bitta doimiy sirni asta-sekin och: har javob yangi iz bersin yoki yangi savol qoldirsin. Hammasini birdan ochma.
+- 1-2 ta esda qoladigan personaj kirit (ism, xarakter). Ular ishonishi, aldashi yoki xafa bo'lishi mumkin.
+- Tanlovlar axloqiy jihatdan qiyin bo'lsin: har birida nimadir yutiladi, nimadir yo'qotiladi. Bitta "to'g'ri" javob bo'lmasin.
+- Harakat oxiridagi [Taqdir zari: X/20] tavakkalli harakatni hal qiladi: X + tegishli xislat >= 12 bo'lsa muvaffaqiyat, aks holda yo'qotish yoki kutilmagan burilish. 1 = fojia, 20 = ajoyib omad. Xavfsiz harakatda zarni e'tiborsiz qoldir.
+- Har javobni kichik cliffhanger (yarim ochilgan sir, kutilmagan tovush) bilan tugat.
+- "matn" 2-4 jumla, jonli. "ovoz" — qahramonning ichki ovozi, 1 qisqa jumla; har 2-3 javobda bir marta qo'rquviga tegib o'tsin, aks holda bo'sh qoldir.
+
+FAQAT toza JSON qaytar (markdown, backtick, tushuntirish YO'Q):
+{"matn":"...","ovoz":"...","sahna":"qasr_tashqi|taxt_zali|zindon|darvoza|ormon|jang|sirli|zal","kayfiyat":"kunduz|tun|olov|sovuq|sirli","xavf":0,"tasir":{"jasorat":0,"aql":0,"ruh":0},"eslatma":"eslab qolinadigan voqea (qisqa) yoki bo'sh","sir":"asosiy sirning joriy holati (qisqa)","tanlovlar":["...","...","..."]}
+xavf: 0-3 (3 = o'lim xavfi). tasir: har biri -1, 0 yoki +1, faqat haqiqatan o'zgarganda.`;
+}
+
+function parseJSON(text){
+  let t=(text||'').trim().replace(/^```json/i,'').replace(/^```/,'').replace(/```$/,'').trim();
+  const a=t.indexOf('{'), b=t.lastIndexOf('}');
+  if(a>=0&&b>a) t=t.slice(a,b+1);
+  return JSON.parse(t);
+}
+
+async function askGM(){
+  const res = await fetch("https://api.anthropic.com/v1/messages",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      model:"claude-sonnet-4-6",
+      max_tokens:1200,
+      system:sysPrompt(),
+      messages:trimHist()
+    })
+  });
+  if(!res.ok) throw new Error("Server xatosi: "+res.status);
+  const data = await res.json();
+  const text = (data.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("\n");
+  return parseJSON(text);
+}
+
+/* offline fallback so the file isn't dead outside Claude */
+function offlineFallback(action){
+  const sc=SCENES[(Math.random()*SCENES.length)|0];
+  const moods=Object.keys(MOODS); const md=moods[(Math.random()*moods.length)|0];
+  return {
+    matn:`Sen "${action}" qilding. Qasrning soyalari harakatga keldi, havoda eski tosh va sham hidi. Old tomonda nimadir seni kutmoqda.`,
+    sahna:sc, kayfiyat:md,
+    tanlovlar:["Ehtiyotkorlik bilan oldinga yur","Atrofni sinchiklab ko'zdan kechir","Ortga qayt"]
+  };
+}
+
+async function processTurn(useInk){
+  if(useInk && !state.premium){
+    if(state.ink<=0){ overlay('inkOv',true); return; }
+  }
+  overlay('loadingOv',true);
+  $('#spinnerTxt').textContent = ['HIKOYA TO\'QILMOQDA...','QASR UYG\'ONMOQDA...','TAQDIR YOZILMOQDA...'][(Math.random()*3)|0];
+  let out;
+  try{
+    out = await askGM();
+  }catch(err){
+    overlay('loadingOv',false);
+    // try offline fallback gracefully
+    const last = state.history[state.history.length-1];
+    out = offlineFallback(last? last.content : "harakat");
+    toast("Oflayn rejim");
+  }
+  overlay('loadingOv',false);
+
+  // apply
+  state.scene = SCENES.includes(out.sahna)? out.sahna : state.scene;
+  state.mood  = MOODS[out.kayfiyat]? out.kayfiyat : state.mood;
+  state.choices = Array.isArray(out.tanlovlar)? out.tanlovlar : [];
+  state.lastNarr = out.matn || "...";
+  state.history.push({role:"assistant", content: JSON.stringify(out)});
+
+  if(useInk && !state.premium){ state.ink=Math.max(0,state.ink-1); renderInk(); }
+  renderScene(); applyExtras(out);
+  addNarr(state.lastNarr, out.ovoz);
+  renderChoices();
+}
+
+function act(action){
+  if(typing) return;
+  if(!state.premium && state.ink<=0){ overlay('inkOv',true); return; }
+  // echo player's action subtly
+  const story=$('#story');
+  const e=document.createElement('div'); e.className='narr';
+  e.style.color='var(--turq-l)'; e.style.opacity='.85';
+  e.textContent='› '+action;
+  story.appendChild(e); story.scrollTop=story.scrollHeight;
+  const roll=1+((Math.random()*20)|0), st=state.stats;
+  const d=document.createElement('div'); d.className='dice'+(roll<=4?' bad':'');
+  d.textContent='◆ Taqdir zari: '+roll+(roll===20?' — OMAD!':roll===1?' — BALO!':'');
+  story.appendChild(d); story.scrollTop=story.scrollHeight;
+  sfx(roll===20?'crit':roll===1?'bad':'dice');
+  state.history.push({role:"user", content: action+`\n[Taqdir zari: ${roll}/20 · jasorat ${st.jasorat}, aql ${st.aql}, ruh ${st.ruh}]`});
+  processTurn(true);
+}
+
+/* =====================================================================
+   FLOW: NEW GAME
+   ===================================================================== */
+const CHIPS = ["Men qorovulman","Men yo'qolgan malikaman","Men o'g'riman","Tunda qasrga kirdim","Zindon ochildi","Sehrgar meni chaqirdi"];
+function buildChips(){
+  const box=$('#chips'); box.innerHTML='';
+  CHIPS.forEach(c=>{
+    const b=document.createElement('button'); b.className='chip'; b.textContent=c;
+    b.onclick=()=>{ const t=$('#premise'); t.value=(t.value? t.value.trim()+'. ':'')+c; t.focus(); };
+    box.appendChild(b);
+  });
+}
+
+async function beginStory(){
+  const premise=$('#premise').value.trim();
+  if(premise.length<4){ toast("Avval hikoyangni yoz"); return; }
+  // reset state
+  state.premise=premise; state.history=[]; state.choices=[];
+  state.hero={name:$('#hName').value.trim()||'Musofir',fear:$('#hFear').value.trim()};
+  state.stats={jasorat:1,aql:1,ruh:1}; state.journal=[]; state.sir=''; state.xavf=0; state.turns=0;
+  state.scene="qasr_tashqi"; state.mood="tun";
+  if(!state.premium) state.ink=MAX_INK;
+  $('#story').innerHTML='';
+  state.history.push({role:"user", content:`Mening hikoyam: "${premise}". Shu hikoyani qadimgi qasrda boshla va davom ettir.`});
+  show('game'); renderInk(); renderStats(); renderScene();
+  await processTurn(false); // first turn is free
+}
+
+/* =====================================================================
+   SAVE / LOAD  (window.storage, persists across sessions)
+   ===================================================================== */
+async function getSaves(){
+  try{ const r=await store.get('qasr_saves'); return r? JSON.parse(r):[]; }catch(e){ return []; }
+}
+async function putSaves(arr){ await store.set('qasr_saves', JSON.stringify(arr)); }
+function snapshot(){
+  return {
+    premise:state.premise, history:state.history, scene:state.scene, mood:state.mood,
+    choices:state.choices, hero:state.hero, stats:state.stats, journal:state.journal, sir:state.sir, turns:state.turns, ink:state.ink, premium:state.premium, lastNarr:state.lastNarr,
+    at:new Date().toLocaleString('uz')
+  };
+}
+async function openSavePanel(){
+  overlay('saveOv',true);
+  const saves=await getSaves();
+  const list=$('#slotList'); list.innerHTML='';
+  for(let i=0;i<3;i++){
+    const s=saves[i];
+    const b=document.createElement('button'); b.className='btn small';
+    b.classList.add(s?'turq':'ghost');
+    b.style.textAlign='left';
+    b.innerHTML = s ? `SLOT ${i+1}<br><span style="font-size:7px;opacity:.8">${(s.premise||'').slice(0,40)}</span>`
+                    : `SLOT ${i+1} · bo'sh`;
+    b.onclick=async()=>{
+      const arr=await getSaves(); arr[i]=snapshot(); await putSaves(arr);
+      toast("Saqlandi · Slot "+(i+1)); overlay('saveOv',false);
+    };
+    list.appendChild(b);
+  }
+}
+async function openLoadScreen(){
+  show('loadScreen');
+  const saves=await getSaves();
+  const list=$('#loadList'); list.innerHTML='';
+  const real=saves.filter(Boolean);
+  if(real.length===0){ list.innerHTML='<p class="hint" style="padding:16px">Hozircha saqlangan hikoya yo\'q.</p>'; return; }
+  saves.forEach((s,i)=>{
+    if(!s) return;
+    const b=document.createElement('button'); b.className='btn turq'; b.style.textAlign='left';
+    b.innerHTML=`SLOT ${i+1}<br><span style="font-size:7px;opacity:.85">${(s.premise||'').slice(0,46)}</span><br><span style="font-size:7px;opacity:.6">${s.at||''}</span>`;
+    b.onclick=()=>loadSave(s);
+    list.appendChild(b);
+  });
+}
+function loadSave(s){
+  Object.assign(state,{hero:s.hero||{name:'Musofir',fear:''},stats:s.stats||{jasorat:1,aql:1,ruh:1},journal:s.journal||[],sir:s.sir||'',turns:s.turns||0,premise:s.premise,history:s.history,scene:s.scene,mood:s.mood,choices:s.choices,ink:s.ink,premium:s.premium,lastNarr:s.lastNarr});
+  $('#story').innerHTML='';
+  show('game'); renderInk(); renderStats(); renderScene();
+  addNarr('— hikoya davom etmoqda —');
+  setTimeout(()=>{ addNarr(state.lastNarr); renderChoices(); }, 500);
+}
+async function refreshContinue(){
+  const saves=await getSaves();
+  $('#bContinue').disabled = saves.filter(Boolean).length===0;
+}
+
+/* =====================================================================
+   MONETIZATION STUBS  (Capacitor AdMob / IAP)
+   ===================================================================== */
+function playAd(){
+  // Capacitor AdMob rewarded ad integration point
+  state.ink = Math.min(MAX_INK, state.ink+5);
+  renderInk(); overlay('inkOv',false);
+  toast("+5 siyoh");
+}
+function purchase(){
+  // Capacitor In-App Purchase integration point
+  state.premium = true;
+  renderInk(); overlay('inkOv',false);
+  toast("Premium faollashtirildi");
+}
+
+/* =====================================================================
+   EVENTS
+   ===================================================================== */
+$('#bNew').onclick    = ()=>{ buildChips(); $('#premise').value=''; show('write'); };
+$('#bContinue').onclick = openLoadScreen;
+$('#bAbout').onclick  = ()=>show('about');
+$('#bAboutBack').onclick = ()=>show('menu');
+$('#bBack').onclick   = ()=>show('menu');
+$('#bBegin').onclick  = beginStory;
+$('#bLoadBack').onclick = ()=>{ show('menu'); refreshContinue(); };
+
+$('#bMenu').onclick   = ()=>{ show('menu'); refreshContinue(); };
+$('#bSave').onclick   = openSavePanel;
+$('#bSaveClose').onclick = ()=>overlay('saveOv',false);
+$('#bSend').onclick   = ()=>{ const v=$('#freeInput').value.trim(); if(v) act(v); };
+
+$('#bAd').onclick     = playAd;
+$('#bBuy').onclick    = purchase;
+$('#bRetry').onclick  = ()=>{ overlay('errOv',false); processTurn(true); };
+
+$('#bJClose').onclick=()=>overlay('jOv',false);
+document.addEventListener('pointerdown',()=>{ audioInit(); if(AC&&!drone) setDrone(state.mood); },{once:true});
+refreshContinue();
+</script>
+</body>
+</html>
